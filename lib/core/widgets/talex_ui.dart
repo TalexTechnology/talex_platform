@@ -104,63 +104,68 @@ class TalexPageHeader extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 720;
-    final heading = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (eyebrow != null) ...[
-          TalexEyebrow(eyebrow!),
-          const SizedBox(height: 14),
-        ],
-        Text(
-          title,
-          style: TextStyle(
-            color: AppColors.text,
-            fontSize: compact ? 30 : 40,
-            height: 1.05,
-            fontWeight: FontWeight.w700,
-            letterSpacing: compact ? -1 : -1.6,
-          ),
-        ),
-        if (subtitle != null && subtitle!.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: Text(
-              subtitle!,
-              style: TextStyle(
-                color: AppColors.textMuted,
-                fontSize: 16,
-                height: 1.6,
-              ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final compact = constraints.maxWidth < 680;
+      final heading = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (eyebrow != null) ...[
+            TalexEyebrow(eyebrow!),
+            const SizedBox(height: 14),
+          ],
+          Text(
+            title,
+            style: TextStyle(
+              color: AppColors.text,
+              fontSize: compact ? 30 : 40,
+              height: 1.05,
+              fontWeight: FontWeight.w700,
+              letterSpacing: compact ? -1 : -1.6,
             ),
           ),
+          if (subtitle != null && subtitle!.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Text(
+                subtitle!,
+                style: TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 16,
+                  height: 1.6,
+                ),
+              ),
+            ),
+          ],
         ],
-      ],
-    );
-    if (actions.isEmpty) return heading;
-    final buttons = Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      alignment: WrapAlignment.end,
-      children: actions,
-    );
-    if (compact) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [heading, const SizedBox(height: 20), buttons],
       );
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(child: heading),
-        const SizedBox(width: 24),
-        Flexible(child: buttons),
-      ],
-    );
-  }
+      if (actions.isEmpty) return heading;
+      final buttons = Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        alignment: compact ? WrapAlignment.start : WrapAlignment.end,
+        children: actions,
+      );
+      if (compact) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [heading, const SizedBox(height: 20), buttons],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(child: heading),
+          const SizedBox(width: 24),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * .4),
+            child: buttons,
+          ),
+        ],
+      );
+    },
+  );
 }
 
 /// Título de sección dentro de una página o panel.

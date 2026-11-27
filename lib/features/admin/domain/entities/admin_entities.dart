@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
+import 'package:talex_platform/core/auth/user_role.dart';
 
 enum CompanyStatus { active, onboarding, inactive, atRisk, suspended }
 
@@ -228,9 +229,11 @@ class PersonEvaluation extends Equatable {
     required this.updatedAt,
     this.affinityScore,
     this.email = '',
+    this.applicationId,
   });
   final String id, displayName, companyId, companyName, processId, processName;
   final String email;
+  final String? applicationId;
   final EvaluationStatus status;
   final DateTime updatedAt;
   final double? affinityScore;
@@ -642,19 +645,56 @@ class AnalyticsSnapshot extends Equatable {
   ];
 }
 
+class CompanyAccessInvite extends Equatable {
+  const CompanyAccessInvite({
+    required this.email,
+    required this.firstName,
+    required this.lastName,
+    required this.role,
+    required this.hasAccess,
+    required this.codeUsed,
+    this.createdAt,
+    this.expiresAt,
+    this.candidate,
+    this.documentNumber = '',
+  });
+
+  final String email, firstName, lastName;
+  final UserRole role;
+  final bool hasAccess, codeUsed;
+  final DateTime? createdAt, expiresAt;
+  final PersonEvaluation? candidate;
+  final String documentNumber;
+
+  bool get canResend =>
+      !hasAccess && !codeUsed && (candidate != null || role.isCompanyStaffRole);
+
+  @override
+  List<Object?> get props => [
+    email, firstName, lastName, role, hasAccess, codeUsed, createdAt, expiresAt,
+    candidate, documentNumber,
+  ];
+}
+
 class CompanyDetail extends Equatable {
   const CompanyDetail({
     required this.company,
+    this.organizationId,
     this.processes = const [],
     this.activity = const [],
     this.people = const [],
+    this.accessInvites = const [],
   });
   final Company company;
+  final String? organizationId;
   final List<TalentProcess> processes;
   final List<ActivityEvent> activity;
   final List<PersonEvaluation> people;
+  final List<CompanyAccessInvite> accessInvites;
   @override
-  List<Object?> get props => [company, processes, activity, people];
+  List<Object?> get props => [
+    company, organizationId, processes, activity, people, accessInvites,
+  ];
 }
 
 class AdminUserAccount extends Equatable {

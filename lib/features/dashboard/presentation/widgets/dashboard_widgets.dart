@@ -157,113 +157,138 @@ class DashboardTopBar extends StatelessWidget {
   final Widget? trailing;
   final bool showMenu;
   @override
-  Widget build(BuildContext context) => Container(
-    height: 68,
-    padding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
-    decoration: BoxDecoration(
-      color: AppColors.bg,
-      border: Border(bottom: BorderSide(color: AppColors.border)),
-    ),
-    child: Row(
-      children: [
-        if (showMenu) ...[
-          IconButton(onPressed: onMenu, icon: const Icon(Icons.menu)),
-          const SizedBox(width: 4),
-        ],
-        Flexible(
-          flex: 3,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: SizedBox(
-              height: 42,
-              child: TextField(
-                onSubmitted: onSearch,
-                style: TextStyle(color: AppColors.text, fontSize: 14),
-                decoration: InputDecoration(
-                  hintText: searchHint,
-                  prefixIcon: const Icon(Icons.search, size: 20),
-                  border: OutlineInputBorder(
-                    borderSide: BorderSide(color: AppColors.border),
-                    borderRadius: AppRadii.border,
-                  ),
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final compact = constraints.maxWidth < 550;
+      final search = SizedBox(
+        height: 42,
+        child: TextField(
+          onSubmitted: onSearch,
+          style: TextStyle(color: AppColors.text, fontSize: 14),
+          decoration: InputDecoration(
+            hintText: searchHint,
+            prefixIcon: const Icon(Icons.search, size: 20),
+            border: OutlineInputBorder(
+              borderSide: BorderSide(color: AppColors.border),
+              borderRadius: AppRadii.border,
             ),
+            contentPadding: EdgeInsets.zero,
           ),
         ),
-        const Spacer(),
-        const SizedBox(width: 16),
-        ?trailing,
-        const SizedBox(width: 16),
-        const ThemeToggleButton(),
-        const SizedBox(width: 8),
-        IconButton(
-          onPressed: onNotifications,
-          icon: const Icon(Icons.notifications_none),
+      );
+      return Container(
+        padding: compact
+            ? const EdgeInsets.fromLTRB(12, 4, 12, 12)
+            : const EdgeInsets.fromLTRB(24, 0, 16, 0),
+        decoration: BoxDecoration(
+          color: AppColors.bg,
+          border: Border(bottom: BorderSide(color: AppColors.border)),
         ),
-        // Botón de TaleXito oculto por ahora; descomentar para reactivarlo.
-        // if (onAssistant != null) ...[
-        //   const SizedBox(width: 6),
-        //   Tooltip(
-        //     message: assistantTooltip ?? '',
-        //     child: TextButton.icon(
-        //       onPressed: onAssistant,
-        //       style: TextButton.styleFrom(
-        //         foregroundColor: assistantOpen
-        //             ? AppColors.green
-        //             : AppColors.text,
-        //         backgroundColor: assistantOpen
-        //             ? AppColors.greenDim
-        //             : AppColors.surface,
-        //         side: BorderSide(
-        //           color: assistantOpen
-        //               ? AppColors.green.withValues(alpha: 0.4)
-        //               : AppColors.border,
-        //         ),
-        //         padding: const EdgeInsets.symmetric(
-        //           horizontal: 14,
-        //           vertical: 12,
-        //         ),
-        //       ),
-        //       icon: const TaleXitoMark(size: 20),
-        //       label: Text(assistantLabel ?? 'TaleXito'),
-        //     ),
-        //   ),
-        //   const SizedBox(width: 6),
-        // ],
-        const SizedBox(width: 8),
-        // Con child (no icon) el menú no agrega relleno: el avatar queda
-        // alineado con el borde derecho de la barra.
-        PopupMenuButton<void>(
-          tooltip: signOutLabel,
-          offset: const Offset(0, 52),
-          padding: EdgeInsets.zero,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.blueDim,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.borderStrong),
-            ),
-            child: Icon(Icons.person, size: 20, color: AppColors.blue),
-          ),
-          itemBuilder: (_) => [
-            PopupMenuItem(
-              onTap: onSignOut,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: compact ? 48 : 68,
               child: Row(
                 children: [
-                  Icon(Icons.logout, size: 18, color: AppColors.textMuted),
-                  const SizedBox(width: 10),
-                  Text(signOutLabel),
+                  if (showMenu)
+                    IconButton(onPressed: onMenu, icon: const Icon(Icons.menu)),
+                  if (compact)
+                    const Spacer()
+                  else
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: search,
+                        ),
+                      ),
+                    ),
+                  ?trailing,
+                  const SizedBox(width: 16),
+                  const ThemeToggleButton(),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    onPressed: onNotifications,
+                    icon: const Icon(Icons.notifications_none),
+                  ),
+                  // Botón de TaleXito oculto por ahora; descomentar para reactivarlo.
+                  // if (onAssistant != null) ...[
+                  //   const SizedBox(width: 6),
+                  //   Tooltip(
+                  //     message: assistantTooltip ?? '',
+                  //     child: TextButton.icon(
+                  //       onPressed: onAssistant,
+                  //       style: TextButton.styleFrom(
+                  //         foregroundColor: assistantOpen
+                  //             ? AppColors.green
+                  //             : AppColors.text,
+                  //         backgroundColor: assistantOpen
+                  //             ? AppColors.greenDim
+                  //             : AppColors.surface,
+                  //         side: BorderSide(
+                  //           color: assistantOpen
+                  //               ? AppColors.green.withValues(alpha: 0.4)
+                  //               : AppColors.border,
+                  //         ),
+                  //         padding: const EdgeInsets.symmetric(
+                  //           horizontal: 14,
+                  //           vertical: 12,
+                  //         ),
+                  //       ),
+                  //       icon: const TaleXitoMark(size: 20),
+                  //       label: Text(assistantLabel ?? 'TaleXito'),
+                  //     ),
+                  //   ),
+                  //   const SizedBox(width: 6),
+                  // ],
+                  const SizedBox(width: 8),
+                  // Con child (no icon) el menú no agrega relleno: el avatar queda
+                  // alineado con el borde derecho de la barra.
+                  PopupMenuButton<void>(
+                    tooltip: signOutLabel,
+                    offset: const Offset(0, 52),
+                    padding: EdgeInsets.zero,
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.blueDim,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.borderStrong),
+                      ),
+                      child: Icon(
+                        Icons.person,
+                        size: 20,
+                        color: AppColors.blue,
+                      ),
+                    ),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                        onTap: onSignOut,
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.logout,
+                              size: 18,
+                              color: AppColors.textMuted,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(signOutLabel),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
+            if (compact) ...[const SizedBox(height: 4), search],
           ],
         ),
-      ],
-    ),
+      );
+    },
   );
 }
 

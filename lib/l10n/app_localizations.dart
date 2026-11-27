@@ -1814,6 +1814,72 @@ abstract class AppLocalizations {
   /// **'Crear vacante'**
   String get createVacancy;
 
+  /// No description provided for @editVacancy.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar vacante'**
+  String get editVacancy;
+
+  /// No description provided for @removeVacancy.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar vacante'**
+  String get removeVacancy;
+
+  /// No description provided for @removeVacancyConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar «{name}» de la lista de vacantes? Se conservarán sus candidatos y evaluaciones.'**
+  String removeVacancyConfirm(String name);
+
+  /// No description provided for @finishVacancyCandidatesConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quieres finalizar sin guardar otro candidato?'**
+  String get finishVacancyCandidatesConfirm;
+
+  /// No description provided for @addedVacancyCandidates.
+  ///
+  /// In es, this message translates to:
+  /// **'Candidatos agregados'**
+  String get addedVacancyCandidates;
+
+  /// No description provided for @noAddedVacancyCandidates.
+  ///
+  /// In es, this message translates to:
+  /// **'La vacante quedó guardada sin candidatos.'**
+  String get noAddedVacancyCandidates;
+
+  /// No description provided for @createVacancyAndAddCandidates.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear y agregar candidatos'**
+  String get createVacancyAndAddCandidates;
+
+  /// No description provided for @addVacancyCandidate.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar candidato'**
+  String get addVacancyCandidate;
+
+  /// No description provided for @saveAndAddAnotherCandidate.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y agregar otro'**
+  String get saveAndAddAnotherCandidate;
+
+  /// No description provided for @saveAndFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y finalizar'**
+  String get saveAndFinish;
+
+  /// No description provided for @candidateDetailsRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el nombre, un correo válido y un número de documento de al menos seis caracteres.'**
+  String get candidateDetailsRequired;
+
   /// No description provided for @createRespondent.
   ///
   /// In es, this message translates to:
@@ -2269,6 +2335,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Todavía no hay encuestados en este proceso.'**
   String get noCandidates;
+
+  /// No description provided for @companyAccessInvites.
+  ///
+  /// In es, this message translates to:
+  /// **'Invitaciones de acceso'**
+  String get companyAccessInvites;
+
+  /// No description provided for @candidateInviteAccepted.
+  ///
+  /// In es, this message translates to:
+  /// **'Invitación aceptada'**
+  String get candidateInviteAccepted;
+
+  /// No description provided for @candidateInviteResendConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Se enviará un nuevo enlace de evaluación a {email}.'**
+  String candidateInviteResendConfirm(String email);
+
+  /// No description provided for @companyAccessInvitesHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Consulta quién tiene acceso a la empresa y el estado de las invitaciones a candidatos.'**
+  String get companyAccessInvitesHelp;
+
+  /// No description provided for @companyAccessNoInvites.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay invitaciones de acceso registradas.'**
+  String get companyAccessNoInvites;
+
+  /// No description provided for @companyAccessActivated.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso activado'**
+  String get companyAccessActivated;
+
+  /// No description provided for @companyAccessUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin acceso activo'**
+  String get companyAccessUnavailable;
+
+  /// No description provided for @companyAccessPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de activar'**
+  String get companyAccessPending;
+
+  /// No description provided for @companyAccessCodeExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Código vencido'**
+  String get companyAccessCodeExpired;
+
+  /// No description provided for @companyAccessResend.
+  ///
+  /// In es, this message translates to:
+  /// **'Reenviar código'**
+  String get companyAccessResend;
+
+  /// No description provided for @companyAccessResendConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Se enviará un código nuevo a {email}. El código anterior dejará de funcionar.'**
+  String companyAccessResendConfirm(String email);
+
+  /// No description provided for @companyAccessLastCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Último código generado: {date}'**
+  String companyAccessLastCode(String date);
+
+  /// No description provided for @companyAccessMailFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Se generó un código nuevo, pero el correo no se pudo enviar. Puedes intentar reenviarlo.'**
+  String get companyAccessMailFailed;
 
   /// No description provided for @noTeamMembers.
   ///
@@ -3638,10 +3782,34 @@ abstract class AppLocalizations {
   /// **'Mi cultura'**
   String get adminSurveysMyCulture;
 
+  /// No description provided for @companyCultureTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Encuesta de colaboradores'**
+  String get companyCultureTitle;
+
+  /// No description provided for @companyCultureHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Consulta las respuestas anónimas del equipo y su informe cultural.'**
+  String get companyCultureHelp;
+
+  /// No description provided for @companyCultureOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver respuestas e informe'**
+  String get companyCultureOpen;
+
+  /// No description provided for @companyCultureBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a la empresa'**
+  String get companyCultureBack;
+
   /// No description provided for @adminMyCultureSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Empresas que llegaron por la landing /micultura, con lo que respondieron sobre su cultura.'**
+  /// **'Selecciona una empresa para consultar la participación, las respuestas anónimas y el informe cultural.'**
   String get adminMyCultureSubtitle;
 
   /// No description provided for @adminMyCultureRefresh.

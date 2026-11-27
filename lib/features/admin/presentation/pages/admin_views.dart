@@ -7,9 +7,11 @@ import 'package:talex_platform/core/constants/app_radii.dart';
 import 'package:talex_platform/core/widgets/skeleton.dart';
 import 'package:talex_platform/features/admin/domain/entities/admin_entities.dart';
 import 'package:talex_platform/features/admin/presentation/bloc/admin_bloc.dart';
+import 'package:talex_platform/features/admin/presentation/pages/admin_company_culture_view.dart';
 import 'package:talex_platform/features/admin/presentation/pages/admin_questions_view.dart';
 import 'package:talex_platform/features/admin/presentation/pages/admin_surveys_view.dart';
 import 'package:talex_platform/features/admin/presentation/widgets/admin_dialogs.dart';
+import 'package:talex_platform/features/admin/presentation/widgets/company_access_invites.dart';
 import 'package:talex_platform/features/admin/presentation/widgets/provision_company_dialog.dart';
 import 'package:talex_platform/features/admin/presentation/widgets/admin_widgets.dart';
 import 'package:talex_platform/features/dashboard/presentation/widgets/dashboard_widgets.dart';
@@ -100,6 +102,7 @@ class _Page extends StatelessWidget {
     final compact = MediaQuery.sizeOf(context).width < 720;
     return SingleChildScrollView(
       padding: EdgeInsets.all(compact ? 18 : 40),
+      primary: false,
       child: child,
     );
   }
@@ -799,8 +802,8 @@ class _CompaniesSkeleton extends StatelessWidget {
                   SkeletonBox(width: 90, height: 14),
                 ], const SizedBox.shrink()),
               ),
-            ],
           ],
+            ],
           ),
         ),
       ),
@@ -814,6 +817,7 @@ class AdminCompanyDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final company = detail.company;
+    final organizationId = detail.organizationId;
     final labels = AdminLabels(context);
     return _Page(
       child: Column(
@@ -843,10 +847,39 @@ class AdminCompanyDetailView extends StatelessWidget {
           const SizedBox(height: 24),
           CompanyIdentityCard(company: company),
           const SizedBox(height: 24),
-          Wrap(
-            spacing: 16,
-            runSpacing: 16,
-            children: [
+          SizedBox(
+            width: double.infinity,
+            child: CompanyAccessInvites(
+              key: ValueKey(company.id),
+              detail: detail,
+            ),
+          ),
+          const SizedBox(height: 24),
+          if (organizationId != null) ...[
+            SettingsSection(
+              title: context.l10n.companyCultureTitle,
+              description: context.l10n.companyCultureHelp,
+              icon: Icons.groups_outlined,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => AdminCompanyCultureView(
+                        organizationId: organizationId,
+                        companyName: company.name,
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.poll_outlined, size: 18),
+                  label: Text(context.l10n.companyCultureOpen),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+          _AdminStatGrid(
+            stats: [
               _Stat(context.l10n.adminProcesses, '${company.activeProcesses}'),
               _Stat(context.l10n.funnelInvited, '${company.invitedPeople}'),
               _Stat(
@@ -885,7 +918,11 @@ class AdminCompanyDetailView extends StatelessWidget {
           TalexSectionTitle(context.l10n.adminProcesses),
           const SizedBox(height: 12),
           if (detail.processes.isEmpty)
-            AdminEmptyState(message: context.l10n.noProcesses)
+            AdminEmptyState(
+              message: context.l10n.noProcesses,
+              icon: Icons.account_tree_outlined,
+              compact: true,
+            )
           else
             ...detail.processes.map(
               (item) => AdminEntityCard(
@@ -905,7 +942,11 @@ class AdminCompanyDetailView extends StatelessWidget {
           TalexSectionTitle(context.l10n.adminPeople),
           const SizedBox(height: 12),
           if (detail.people.isEmpty)
-            AdminEmptyState(message: context.l10n.noPeople)
+            AdminEmptyState(
+              message: context.l10n.noPeople,
+              icon: Icons.people_outline,
+              compact: true,
+            )
           else
             ...detail.people.map(
               (item) => AdminEntityCard(
@@ -924,7 +965,11 @@ class AdminCompanyDetailView extends StatelessWidget {
           TalexSectionTitle(context.l10n.recentActivity),
           const SizedBox(height: 12),
           if (detail.activity.isEmpty)
-            AdminEmptyState(message: context.l10n.noActivity)
+            AdminEmptyState(
+              message: context.l10n.noActivity,
+              icon: Icons.history,
+              compact: true,
+            )
           else
             ...detail.activity.map(
               (item) => AdminEntityCard(
@@ -937,6 +982,30 @@ class AdminCompanyDetailView extends StatelessWidget {
       ),
     );
   }
+}
+
+class _AdminStatGrid extends StatelessWidget {
+  const _AdminStatGrid({required this.stats});
+
+  final List<_Stat> stats;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      const gap = 16.0;
+      final columns = ((constraints.maxWidth + gap) / (200 + gap))
+          .floor()
+          .clamp(1, stats.length);
+      final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final stat in stats) SizedBox(width: width, child: stat),
+        ],
+      );
+    },
+  );
 }
 
 class _Stat extends StatelessWidget {
@@ -955,6 +1024,7 @@ class AdminProcessesView extends StatelessWidget {
     final labels = AdminLabels(context);
     return _Page(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AdminPageHeader(
             eyebrow: context.l10n.adminEyebrow,
@@ -977,6 +1047,7 @@ class AdminProcessesView extends StatelessWidget {
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
               _FilterChip(
                 label: context.l10n.filterAll,
@@ -1117,6 +1188,7 @@ class AdminPipelineView extends StatelessWidget {
     final labels = AdminLabels(context);
     return _Page(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AdminPageHeader(
             eyebrow: context.l10n.adminEyebrow,
@@ -1139,6 +1211,7 @@ class AdminPipelineView extends StatelessWidget {
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: DealStage.values
                 .map(
                   (stage) => _FilterChip(
@@ -1398,6 +1471,7 @@ class AdminSalesView extends StatelessWidget {
     final summary = state.salesSummary ?? const SalesSummary();
     return _Page(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AdminPageHeader(
             eyebrow: context.l10n.adminEyebrow,
@@ -1420,10 +1494,8 @@ class AdminSalesView extends StatelessWidget {
           const SizedBox(height: 16),
           _PeriodChips(state: state),
           const SizedBox(height: 20),
-          Wrap(
-            spacing: 16,
-            runSpacing: 16,
-            children: [
+          _AdminStatGrid(
+            stats: [
               _Stat(
                 context.l10n.salesPeriod,
                 labels.money(summary.periodTotal),
@@ -1686,6 +1758,7 @@ class AdminSettingsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return _Page(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AdminPageHeader(
             eyebrow: context.l10n.adminEyebrow,
@@ -1707,7 +1780,6 @@ class AdminSettingsView extends StatelessWidget {
             title: context.l10n.roleLabel,
             description: context.l10n.superAdminHelp,
             icon: Icons.shield_outlined,
-            child: const SizedBox.shrink(),
           ),
           const SizedBox(height: 24),
           if (state.users.isEmpty)
@@ -1717,21 +1789,48 @@ class AdminSettingsView extends StatelessWidget {
               (user) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: AdminPanel(
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(18),
-                    title: Text(
-                      user.displayName?.isNotEmpty == true
-                          ? user.displayName!
-                          : user.email,
-                    ),
-                    subtitle: Text(
-                      '${user.email} · ${user.companyName ?? context.l10n.noData}',
-                    ),
-                    trailing: _RoleSelector(
-                      role: user.role,
-                      onChanged: (role) => context.read<AdminBloc>().add(
-                        AdminUserRoleUpdated(userId: user.id, role: role),
-                      ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final identity = Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user.displayName?.isNotEmpty == true
+                                  ? user.displayName!
+                                  : user.email,
+                            ),
+                            Text(
+                              '${user.email} · ${user.companyName ?? context.l10n.noData}',
+                              style: TextStyle(color: AppColors.textMuted),
+                            ),
+                          ],
+                        );
+                        final selector = _RoleSelector(
+                          role: user.role,
+                          onChanged: (role) => context.read<AdminBloc>().add(
+                            AdminUserRoleUpdated(userId: user.id, role: role),
+                          ),
+                        );
+                        if (constraints.maxWidth < 460) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              identity,
+                              const SizedBox(height: 10),
+                              selector,
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(child: identity),
+                            const SizedBox(width: 16),
+                            selector,
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -1901,6 +2000,7 @@ class _PeriodChips extends StatelessWidget {
     ];
     return Wrap(
       spacing: 8,
+      runSpacing: 8,
       children: items
           .map(
             (item) => _FilterChip(

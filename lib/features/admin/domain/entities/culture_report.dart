@@ -265,6 +265,22 @@ class CultureReport extends Equatable {
 /// (tamaños de muestra "n=15", rangos de preguntas "C01–C08", clasificaciones
 /// entre paréntesis) y cambia códigos por palabras.
 String plainReportText(String text) => text
+    .replaceAllMapped(
+      RegExp(r'Empleados\s*≥\s*(\d+)\s+y sello distinto de no_validada\.'),
+      (match) => 'Se reúnen al menos ${match[1]} respuestas de empleados y se valida el perfil cultural.',
+    )
+    .replaceAll(
+      'Brechas críticas C01–C08 por debajo de 0,30.',
+      'Disminuyen las diferencias más marcadas entre liderazgo y equipo.',
+    )
+    .replaceAll(
+      'Alinee el mensaje de atracción con la oferta que sí marcan los empleados en O01.',
+      'Ajusta el mensaje de atracción a lo que los empleados sí reconocen en su día a día.',
+    )
+    .replaceAll(
+      'El anuncio de vacante cita solo necesidades con puntaje de empleados > 0.',
+      'El anuncio de la vacante menciona beneficios que los empleados reconocen en la práctica.',
+    )
     .replaceAll(
       RegExp(r'\s*\((?:empleados|líderes|lideres)?\s*n\s*=\s*\d+\)'),
       '',

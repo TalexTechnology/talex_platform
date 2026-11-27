@@ -288,6 +288,24 @@
   "english": "English",
   "vacancy": "Vacante",
   "createVacancy": "Crear vacante",
+  "editVacancy": "Editar vacante",
+  "removeVacancy": "Eliminar vacante",
+  "removeVacancyConfirm": "¿Quitar «{name}» de la lista de vacantes? Se conservarán sus candidatos y evaluaciones.",
+  "finishVacancyCandidatesConfirm": "¿Quieres finalizar sin guardar otro candidato?",
+  "addedVacancyCandidates": "Candidatos agregados",
+  "noAddedVacancyCandidates": "La vacante quedó guardada sin candidatos.",
+  "@removeVacancyConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createVacancyAndAddCandidates": "Crear y agregar candidatos",
+  "addVacancyCandidate": "Agregar candidato",
+  "saveAndAddAnotherCandidate": "Guardar y agregar otro",
+  "saveAndFinish": "Guardar y finalizar",
+  "candidateDetailsRequired": "Ingresa el nombre, un correo válido y un número de documento de al menos seis caracteres.",
   "createRespondent": "Crear encuestado",
   "activationPin": "PIN de activación",
   "pinGenerated": "Empresa creada. PIN de primer acceso: {pin}.",
@@ -366,6 +384,40 @@
   "completedAssessments": "Evaluaciones completadas",
   "noVacancies": "Todavía no tienes vacantes creadas.",
   "noCandidates": "Todavía no hay encuestados en este proceso.",
+  "companyAccessInvites": "Invitaciones de acceso",
+  "candidateInviteAccepted": "Invitación aceptada",
+  "candidateInviteResendConfirm": "Se enviará un nuevo enlace de evaluación a {email}.",
+  "companyAccessInvitesHelp": "Consulta quién tiene acceso a la empresa y el estado de las invitaciones a candidatos.",
+  "@candidateInviteResendConfirm": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "companyAccessNoInvites": "Todavía no hay invitaciones de acceso registradas.",
+  "companyAccessActivated": "Acceso activado",
+  "companyAccessUnavailable": "Sin acceso activo",
+  "companyAccessPending": "Pendiente de activar",
+  "companyAccessCodeExpired": "Código vencido",
+  "companyAccessResend": "Reenviar código",
+  "companyAccessResendConfirm": "Se enviará un código nuevo a {email}. El código anterior dejará de funcionar.",
+  "companyAccessLastCode": "Último código generado: {date}",
+  "companyAccessMailFailed": "Se generó un código nuevo, pero el correo no se pudo enviar. Puedes intentar reenviarlo.",
+  "@companyAccessResendConfirm": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "@companyAccessLastCode": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "noTeamMembers": "Todavía no hay personas en el equipo.",
   "affinityWithCompany": "Afinidad con la empresa",
   "affinityWithVacancy": "Afinidad con la vacante",
@@ -619,7 +671,11 @@
   "adminSurveys": "Encuestas",
   "adminSurveysCultureVs": "Cultura candidato vs empresa",
   "adminSurveysMyCulture": "Mi cultura",
-  "adminMyCultureSubtitle": "Empresas que llegaron por la landing /micultura, con lo que respondieron sobre su cultura.",
+  "companyCultureTitle": "Encuesta de colaboradores",
+  "companyCultureHelp": "Consulta las respuestas anónimas del equipo y su informe cultural.",
+  "companyCultureOpen": "Ver respuestas e informe",
+  "companyCultureBack": "Volver a la empresa",
+  "adminMyCultureSubtitle": "Selecciona una empresa para consultar la participación, las respuestas anónimas y el informe cultural.",
   "adminMyCultureRefresh": "Actualizar",
   "adminMyCultureError": "No pudimos cargar los datos de Mi cultura.",
   "adminMyCultureEmpty": "Todavía no hay respuestas de Mi cultura.",

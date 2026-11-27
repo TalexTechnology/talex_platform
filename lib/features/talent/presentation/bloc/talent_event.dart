@@ -29,13 +29,6 @@ class TalentProfileSaved extends TalentEvent {
   List<Object?> get props => [profile];
 }
 
-class TalentVacancyCreated extends TalentEvent {
-  const TalentVacancyCreated(this.vacancy);
-  final Vacancy vacancy;
-  @override
-  List<Object?> get props => [vacancy];
-}
-
 class TalentRespondentCreated extends TalentEvent {
   const TalentRespondentCreated({
     required this.companyId,

@@ -555,34 +555,68 @@ class _AdminFormDialog extends StatelessWidget {
   final List<Widget> children;
   final VoidCallback onSubmit;
   @override
-  Widget build(BuildContext context) => Dialog(
-    insetPadding: const EdgeInsets.all(20),
-    shape: AppRadii.shape,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 520),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
+  Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
+    final padding = compact ? 16.0 : 24.0;
+    return Dialog(
+      insetPadding: EdgeInsets.all(compact ? 12 : 24),
+      shape: AppRadii.shape,
+      child: SizedBox(
+        width: 600,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              title,
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                padding,
+                padding / 2,
+                padding / 2,
+                padding / 2,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).closeButtonTooltip,
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 22),
-            ...children,
-            const SizedBox(height: 22),
-            FilledButton(
-              onPressed: onSubmit,
-              child: Text(context.l10n.saveChanges),
+            Flexible(
+              child: SingleChildScrollView(
+                primary: false,
+                padding: EdgeInsets.fromLTRB(padding, 8, padding, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
+                ),
+              ),
+            ),
+            Divider(height: 1, color: AppColors.border),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: padding, vertical: 12),
+              child: FilledButton(
+                onPressed: onSubmit,
+                child: Text(context.l10n.saveChanges),
+              ),
             ),
           ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -17,7 +17,6 @@ class TalentBloc extends Bloc<TalentEvent, TalentState> {
     on<TalentLoaded>(_onLoad);
     on<TalentSectionSelected>(_onSection);
     on<TalentProfileSaved>(_onSaveProfile);
-    on<TalentVacancyCreated>(_onVacancy);
     on<TalentRespondentCreated>(_onRespondent);
     on<TalentRecruiterInvited>(_onInvite);
     on<TalentCandidateStatusUpdated>(_onStatus);
@@ -126,17 +125,6 @@ class TalentBloc extends Bloc<TalentEvent, TalentState> {
     await result.fold(
       (failure) async => emit(state.copyWith(failure: failure)),
       (_) async => add(TalentLoaded(event.profile.id)),
-    );
-  }
-
-  Future<void> _onVacancy(
-    TalentVacancyCreated event,
-    Emitter<TalentState> emit,
-  ) async {
-    final result = await _repository.createVacancy(event.vacancy);
-    await result.fold(
-      (failure) async => emit(state.copyWith(failure: failure)),
-      (_) async => add(TalentLoaded(event.vacancy.companyId)),
     );
   }
 

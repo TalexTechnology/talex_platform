@@ -258,6 +258,24 @@ class TalentVacanciesView extends StatelessWidget {
                                   ? TalexTone.green
                                   : TalexTone.neutral,
                             ),
+                            PopupMenuButton<bool>(
+                              onSelected: (remove) {
+                                if (remove) {
+                                  showRemoveVacancyDialog(context, item);
+                                } else {
+                                  showCreateVacancyDialog(
+                                    context,
+                                    item.companyId,
+                                    company: state.snapshot.profile,
+                                    existing: item,
+                                  );
+                                }
+                              },
+                              itemBuilder: (_) => [
+                                PopupMenuItem(value: false, child: Text(l10n.editVacancy)),
+                                PopupMenuItem(value: true, child: Text(l10n.removeVacancy)),
+                              ],
+                            ),
                           ],
                         ),
                         if (areaLabel != null) ...[

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:talex_platform/core/auth/user_role.dart';
 import 'package:talex_platform/core/data/http_remote_database.dart';
 import 'package:talex_platform/core/data/remote_database.dart';
 import 'package:talex_platform/core/error/exceptions.dart';
@@ -112,7 +113,7 @@ final class SupabaseAdminDataSource implements AdminDataSource {
     };
 
     final processes = [
-      for (final vacancy in vacancies)
+      for (final vacancy in vacancies.where((row) => row['archived'] != true))
         TalentProcess(
           id: publicEntityId(vacancy),
           companyId: _orgPublicId(
@@ -158,6 +159,7 @@ final class SupabaseAdminDataSource implements AdminDataSource {
       for (final app in applications)
         PersonEvaluation(
           id: publicEntityId(app, firebaseKey: 'firebase_candidate_id'),
+          applicationId: app['id'] as String?,
           displayName:
               ((app['persons'] as Map?)?['display_name'] as String?) ??
               ((app['persons'] as Map?)?['email'] as String?) ??
@@ -352,13 +354,103 @@ final class SupabaseAdminDataSource implements AdminDataSource {
       (item) => item.id == id,
       orElse: () => throw const ServerException('No se encontró la empresa.'),
     );
+    final organizationId = await _orgUuid(id);
+    final people = snap.people.where((item) => item.companyId == id).toList();
+    final invites = await Future.wait([
+      _companyAccessInvites(organizationId),
+      _candidateInvites(organizationId, people),
+    ]);
     return CompanyDetail(
       company: company,
+      organizationId: organizationId,
+      accessInvites: invites.expand((items) => items).toList(),
       processes: snap.processes.where((item) => item.companyId == id).toList(),
-      people: snap.people.where((item) => item.companyId == id).toList(),
+      people: people,
       activity: snap.activity.where((item) => item.companyId == id).toList(),
     );
   });
+
+  Future<List<CompanyAccessInvite>> _candidateInvites(
+    String orgId,
+    List<PersonEvaluation> people,
+  ) async {
+    if (people.isEmpty) return const [];
+    final rows = await _db
+        .from('activation_invites')
+        .select('application_id,email,document_number,used,created_at,token_expires_at')
+        .eq('organization_id', orgId)
+        .eq('kind', 'respondent')
+        .order('created_at', ascending: false);
+    final latest = <String, Map<String, dynamic>>{};
+    final accepted = <String>{};
+    for (final row in rows.cast<Map<String, dynamic>>()) {
+      final id = row['application_id'] as String?;
+      if (id == null) continue;
+      latest.putIfAbsent(id, () => row);
+      if (row['used'] == true) accepted.add(id);
+    }
+    return [
+      for (final person in people)
+        if (latest[person.applicationId ?? person.id] case final row?)
+          CompanyAccessInvite(
+            email: row['email'] as String? ?? person.email,
+            firstName: person.displayName,
+            lastName: '',
+            role: UserRole.respondent,
+            hasAccess: accepted.contains(person.applicationId ?? person.id) ||
+                person.status == EvaluationStatus.inProgress ||
+                person.status == EvaluationStatus.completed,
+            codeUsed: false,
+            candidate: person,
+            documentNumber: row['document_number'] as String? ?? '',
+            createdAt: parseOptionalSupabaseDate(row['created_at']),
+            expiresAt: parseOptionalSupabaseDate(row['token_expires_at']),
+          ),
+    ];
+  }
+
+  Future<List<CompanyAccessInvite>> _companyAccessInvites(String orgId) async {
+    final rows = await _db
+        .from('activation_invites')
+        .select('email,first_name,last_name,role,used,created_at,pin_expires_at')
+        .eq('organization_id', orgId)
+        .eq('kind', 'recruiter')
+        .order('created_at', ascending: false);
+    final latestByEmail = <String, Map<String, dynamic>>{};
+    for (final item in rows.cast<Map<String, dynamic>>()) {
+      final email = (item['email'] as String? ?? '').trim().toLowerCase();
+      if (email.isNotEmpty) latestByEmail.putIfAbsent(email, () => item);
+    }
+    if (latestByEmail.isEmpty) return const [];
+
+    final memberships = await _db
+        .from('memberships')
+        .select('profile_id,legacy_role,role')
+        .eq('organization_id', orgId)
+        .eq('is_active', true);
+    final staffIds = {
+      for (final item in memberships.cast<Map<String, dynamic>>())
+        if (UserRoleX.parse(item['legacy_role'] ?? item['role']).isCompanyStaffRole)
+          item['profile_id'],
+    };
+
+    return Future.wait(latestByEmail.entries.map((entry) async {
+      final row = entry.value;
+      final profile = staffIds.isEmpty
+          ? null
+          : await _db.from('profiles').select('id').eq('email', entry.key).maybeSingle();
+      return CompanyAccessInvite(
+        email: entry.key,
+        firstName: row['first_name'] as String? ?? '',
+        lastName: row['last_name'] as String? ?? '',
+        role: UserRoleX.parse(row['role'] ?? 'recruiter'),
+        hasAccess: profile != null && staffIds.contains(profile['id']),
+        codeUsed: row['used'] == true,
+        createdAt: parseOptionalSupabaseDate(row['created_at']),
+        expiresAt: parseOptionalSupabaseDate(row['pin_expires_at']),
+      );
+    }));
+  }
 
   @override
   Future<List<TalentProcess>> getProcesses({

@@ -115,28 +115,50 @@ class AdminPanel extends StatelessWidget {
 }
 
 class AdminEmptyState extends StatelessWidget {
-  const AdminEmptyState({super.key, required this.message, this.icon});
+  const AdminEmptyState({
+    super.key,
+    required this.message,
+    this.icon,
+    this.compact = false,
+  });
   final String message;
   final IconData? icon;
+  final bool compact;
   @override
-  Widget build(BuildContext context) => TalexPanel(
-    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 56),
-    child: Column(
-      children: [
-        TalexIconBadge(icon ?? Icons.inbox_outlined, size: 52),
-        const SizedBox(height: 18),
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.textMuted,
-            fontSize: 15,
-            height: 1.6,
-          ),
+  Widget build(BuildContext context) {
+    if (compact) {
+      return TalexPanel(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            TalexIconBadge(icon ?? Icons.inbox_outlined, size: 32),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(message, style: TextStyle(color: AppColors.textMuted)),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
+    }
+    return TalexPanel(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 56),
+      child: Column(
+        children: [
+          TalexIconBadge(icon ?? Icons.inbox_outlined, size: 52),
+          const SizedBox(height: 18),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 15,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class AdminErrorState extends StatelessWidget {

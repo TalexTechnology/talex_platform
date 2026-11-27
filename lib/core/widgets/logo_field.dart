@@ -25,6 +25,7 @@ class LogoField extends StatefulWidget {
 class _LogoFieldState extends State<LogoField> {
   late final TextEditingController _url;
   Uint8List? _bytes;
+  String? _contentType;
 
   @override
   void initState() {
@@ -45,7 +46,7 @@ class _LogoFieldState extends State<LogoField> {
     );
     final file = result?.files.single;
     final bytes = file?.bytes;
-    if (file == null || bytes == null) return;
+    if (!mounted || file == null || bytes == null) return;
     final extension = file.extension;
     final contentType = extension == 'jpg' || extension == 'jpeg'
         ? 'image/jpeg'
@@ -54,7 +55,10 @@ class _LogoFieldState extends State<LogoField> {
         : extension == 'webp'
         ? 'image/webp'
         : 'image/png';
-    setState(() => _bytes = bytes);
+    setState(() {
+      _bytes = bytes;
+      _contentType = contentType;
+    });
     widget.onChanged(
       LogoSelection(
         url: _url.text.trim().isEmpty ? null : _url.text.trim(),
@@ -65,8 +69,13 @@ class _LogoFieldState extends State<LogoField> {
   }
 
   void _onUrl(String value) {
+    setState(() {});
     widget.onChanged(
-      LogoSelection(url: value.trim().isEmpty ? null : value.trim(), bytes: _bytes),
+      LogoSelection(
+        url: value.trim().isEmpty ? null : value.trim(),
+        bytes: _bytes,
+        contentType: _contentType,
+      ),
     );
   }
 
@@ -82,9 +91,7 @@ class _LogoFieldState extends State<LogoField> {
           TextField(
             controller: _url,
             onChanged: _onUrl,
-            decoration: InputDecoration(
-              labelText: l10n.pasteLogoUrl,
-            ),
+            decoration: InputDecoration(labelText: l10n.pasteLogoUrl),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
@@ -92,28 +99,32 @@ class _LogoFieldState extends State<LogoField> {
             icon: const Icon(Icons.upload_file_outlined),
             label: Text(l10n.selectLogoFile),
           ),
-          const SizedBox(height: 8),
-          Text(l10n.logoPreview, style: TextStyle(color: AppColors.textDimmer)),
-          const SizedBox(height: 8),
-          Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.borderStrong),
-              borderRadius: AppRadii.border,
-              color: AppColors.logoBackdrop,
+          if (_bytes != null || url.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.logoPreview,
+              style: TextStyle(color: AppColors.textDimmer),
             ),
-            clipBehavior: Clip.antiAlias,
-            child: _bytes != null
-                ? Image.memory(_bytes!, fit: BoxFit.contain)
-                : url.isNotEmpty
-                ? Image.network(
-                    url,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
-                  )
-                : Icon(Icons.apartment_outlined, color: AppColors.textDimmer),
-          ),
+            const SizedBox(height: 8),
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.borderStrong),
+                borderRadius: AppRadii.border,
+                color: AppColors.logoBackdrop,
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: _bytes != null
+                  ? Image.memory(_bytes!, fit: BoxFit.contain)
+                  : Image.network(
+                      url,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) =>
+                          const Icon(Icons.broken_image_outlined),
+                    ),
+            ),
+          ],
         ],
       ),
     );

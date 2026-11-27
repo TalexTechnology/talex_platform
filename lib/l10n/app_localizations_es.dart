@@ -904,6 +904,44 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createVacancy => 'Crear vacante';
 
   @override
+  String get editVacancy => 'Editar vacante';
+
+  @override
+  String get removeVacancy => 'Eliminar vacante';
+
+  @override
+  String removeVacancyConfirm(String name) {
+    return '¿Quitar «$name» de la lista de vacantes? Se conservarán sus candidatos y evaluaciones.';
+  }
+
+  @override
+  String get finishVacancyCandidatesConfirm =>
+      '¿Quieres finalizar sin guardar otro candidato?';
+
+  @override
+  String get addedVacancyCandidates => 'Candidatos agregados';
+
+  @override
+  String get noAddedVacancyCandidates =>
+      'La vacante quedó guardada sin candidatos.';
+
+  @override
+  String get createVacancyAndAddCandidates => 'Crear y agregar candidatos';
+
+  @override
+  String get addVacancyCandidate => 'Agregar candidato';
+
+  @override
+  String get saveAndAddAnotherCandidate => 'Guardar y agregar otro';
+
+  @override
+  String get saveAndFinish => 'Guardar y finalizar';
+
+  @override
+  String get candidateDetailsRequired =>
+      'Ingresa el nombre, un correo válido y un número de documento de al menos seis caracteres.';
+
+  @override
   String get createRespondent => 'Crear encuestado';
 
   @override
@@ -1144,6 +1182,54 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noCandidates => 'Todavía no hay encuestados en este proceso.';
+
+  @override
+  String get companyAccessInvites => 'Invitaciones de acceso';
+
+  @override
+  String get candidateInviteAccepted => 'Invitación aceptada';
+
+  @override
+  String candidateInviteResendConfirm(String email) {
+    return 'Se enviará un nuevo enlace de evaluación a $email.';
+  }
+
+  @override
+  String get companyAccessInvitesHelp =>
+      'Consulta quién tiene acceso a la empresa y el estado de las invitaciones a candidatos.';
+
+  @override
+  String get companyAccessNoInvites =>
+      'Todavía no hay invitaciones de acceso registradas.';
+
+  @override
+  String get companyAccessActivated => 'Acceso activado';
+
+  @override
+  String get companyAccessUnavailable => 'Sin acceso activo';
+
+  @override
+  String get companyAccessPending => 'Pendiente de activar';
+
+  @override
+  String get companyAccessCodeExpired => 'Código vencido';
+
+  @override
+  String get companyAccessResend => 'Reenviar código';
+
+  @override
+  String companyAccessResendConfirm(String email) {
+    return 'Se enviará un código nuevo a $email. El código anterior dejará de funcionar.';
+  }
+
+  @override
+  String companyAccessLastCode(String date) {
+    return 'Último código generado: $date';
+  }
+
+  @override
+  String get companyAccessMailFailed =>
+      'Se generó un código nuevo, pero el correo no se pudo enviar. Puedes intentar reenviarlo.';
 
   @override
   String get noTeamMembers => 'Todavía no hay personas en el equipo.';
@@ -1901,8 +1987,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminSurveysMyCulture => 'Mi cultura';
 
   @override
+  String get companyCultureTitle => 'Encuesta de colaboradores';
+
+  @override
+  String get companyCultureHelp =>
+      'Consulta las respuestas anónimas del equipo y su informe cultural.';
+
+  @override
+  String get companyCultureOpen => 'Ver respuestas e informe';
+
+  @override
+  String get companyCultureBack => 'Volver a la empresa';
+
+  @override
   String get adminMyCultureSubtitle =>
-      'Empresas que llegaron por la landing /micultura, con lo que respondieron sobre su cultura.';
+      'Selecciona una empresa para consultar la participación, las respuestas anónimas y el informe cultural.';
 
   @override
   String get adminMyCultureRefresh => 'Actualizar';

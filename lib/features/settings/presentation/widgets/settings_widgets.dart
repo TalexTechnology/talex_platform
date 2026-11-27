@@ -7,11 +7,11 @@ class SettingsSection extends StatelessWidget {
     super.key,
     required this.title,
     required this.description,
-    required this.child,
+    this.child,
     this.icon,
   });
   final String title, description;
-  final Widget child;
+  final Widget? child;
   final IconData? icon;
   @override
   Widget build(BuildContext context) => TalexPanel(
@@ -47,8 +47,10 @@ class SettingsSection extends StatelessWidget {
             ],
           ),
         ),
-        const TalexDivider(),
-        Padding(padding: const EdgeInsets.all(24), child: child),
+        if (child != null) ...[
+          const TalexDivider(),
+          Padding(padding: const EdgeInsets.all(24), child: child),
+        ],
       ],
     ),
   );

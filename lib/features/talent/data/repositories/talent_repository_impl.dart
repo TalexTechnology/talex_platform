@@ -40,11 +40,20 @@ final class TalentRepositoryImpl implements TalentRepository {
       });
 
   @override
-  Future<Either<Failure, Unit>> createVacancy(Vacancy vacancy) =>
-      _guard(() async {
-        await _source.createVacancy(vacancy);
-        return unit;
-      });
+  Future<Either<Failure, String>> createVacancy(Vacancy vacancy) =>
+      _guard(() => _source.createVacancy(vacancy));
+
+  @override
+  Future<Either<Failure, Unit>> updateVacancy(Vacancy vacancy) => _guard(() async {
+    await _source.updateVacancy(vacancy);
+    return unit;
+  });
+
+  @override
+  Future<Either<Failure, Unit>> removeVacancy(Vacancy vacancy) => _guard(() async {
+    await _source.removeVacancy(vacancy);
+    return unit;
+  });
 
   @override
   Future<Either<Failure, String>> createRespondent({

@@ -17,7 +17,9 @@ import 'package:cloud_functions/cloud_functions.dart';
 abstract interface class TalentDataSource {
   Future<TalentSnapshot> loadCompany(String companyId);
   Future<void> saveCompanyProfile(CompanyProfile profile);
-  Future<void> createVacancy(Vacancy vacancy);
+  Future<String> createVacancy(Vacancy vacancy);
+  Future<void> updateVacancy(Vacancy vacancy);
+  Future<void> removeVacancy(Vacancy vacancy);
   Future<String> createRespondent({
     required String companyId,
     required String vacancyId,
@@ -491,7 +493,10 @@ final class FirebaseTalentDataSource implements TalentDataSource {
     final dnaCatalog = await _loadDnaCatalog();
     return TalentSnapshot(
       profile: _profile(profileDoc),
-      vacancies: vacancies.docs.map(_vacancy).toList(),
+      vacancies: [
+        for (final doc in vacancies.docs)
+          if (doc.data()['archived'] != true) _vacancy(doc),
+      ],
       candidates: candidates.docs.map(_candidate).toList(),
       dnaCatalog: dnaCatalog,
       team: invites.docs
@@ -565,8 +570,8 @@ final class FirebaseTalentDataSource implements TalentDataSource {
   });
 
   @override
-  Future<void> createVacancy(Vacancy vacancy) => _guard(() async {
-    await _vacancies.add({
+  Future<String> createVacancy(Vacancy vacancy) => _guard(() async {
+    final created = await _vacancies.add({
       'companyId': vacancy.companyId,
       'name': vacancy.name.trim(),
       'status': VacancyStatus.active.name,
@@ -590,7 +595,25 @@ final class FirebaseTalentDataSource implements TalentDataSource {
       }, SetOptions(merge: true));
       await _upsertDnaOption(DnaCatalogType.area, area, vacancy.companyId);
     }
+    return created.id;
   });
+
+  @override
+  Future<void> updateVacancy(Vacancy vacancy) => _guard(() =>
+    _vacancies.doc(vacancy.id).update({
+      'name': vacancy.name,
+      'area': vacancy.area,
+      'description': vacancy.description,
+    }),
+  );
+
+  @override
+  Future<void> removeVacancy(Vacancy vacancy) => _guard(() =>
+    _vacancies.doc(vacancy.id).update({
+      'archived': true,
+      'status': VacancyStatus.closed.name,
+    }),
+  );
 
   @override
   Future<String> createRespondent({

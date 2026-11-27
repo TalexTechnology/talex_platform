@@ -903,6 +903,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createVacancy => 'Create vacancy';
 
   @override
+  String get editVacancy => 'Edit vacancy';
+
+  @override
+  String get removeVacancy => 'Remove vacancy';
+
+  @override
+  String removeVacancyConfirm(String name) {
+    return 'Remove “$name” from the vacancy list? Its candidates and assessments will be kept.';
+  }
+
+  @override
+  String get finishVacancyCandidatesConfirm =>
+      'Finish without saving another candidate?';
+
+  @override
+  String get addedVacancyCandidates => 'Candidates added';
+
+  @override
+  String get noAddedVacancyCandidates =>
+      'The vacancy was saved without candidates.';
+
+  @override
+  String get createVacancyAndAddCandidates => 'Create and add candidates';
+
+  @override
+  String get addVacancyCandidate => 'Add candidate';
+
+  @override
+  String get saveAndAddAnotherCandidate => 'Save and add another';
+
+  @override
+  String get saveAndFinish => 'Save and finish';
+
+  @override
+  String get candidateDetailsRequired =>
+      'Enter a name, a valid email, and a document number with at least six characters.';
+
+  @override
   String get createRespondent => 'Create respondent';
 
   @override
@@ -1142,6 +1180,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noCandidates => 'There are no respondents in this process yet.';
+
+  @override
+  String get companyAccessInvites => 'Access invitations';
+
+  @override
+  String get candidateInviteAccepted => 'Invitation accepted';
+
+  @override
+  String candidateInviteResendConfirm(String email) {
+    return 'A new assessment link will be sent to $email.';
+  }
+
+  @override
+  String get companyAccessInvitesHelp =>
+      'See who has company access and check candidate invitation status.';
+
+  @override
+  String get companyAccessNoInvites => 'There are no access invitations yet.';
+
+  @override
+  String get companyAccessActivated => 'Access activated';
+
+  @override
+  String get companyAccessUnavailable => 'No active access';
+
+  @override
+  String get companyAccessPending => 'Awaiting activation';
+
+  @override
+  String get companyAccessCodeExpired => 'Code expired';
+
+  @override
+  String get companyAccessResend => 'Resend code';
+
+  @override
+  String companyAccessResendConfirm(String email) {
+    return 'A new code will be sent to $email. The previous code will stop working.';
+  }
+
+  @override
+  String companyAccessLastCode(String date) {
+    return 'Last code generated: $date';
+  }
+
+  @override
+  String get companyAccessMailFailed =>
+      'A new code was generated, but the email could not be sent. You can try resending it.';
 
   @override
   String get noTeamMembers => 'There is no one on the team yet.';
@@ -1899,8 +1984,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSurveysMyCulture => 'My culture';
 
   @override
+  String get companyCultureTitle => 'Employee survey';
+
+  @override
+  String get companyCultureHelp =>
+      'See the team’s anonymous responses and culture report.';
+
+  @override
+  String get companyCultureOpen => 'View responses and report';
+
+  @override
+  String get companyCultureBack => 'Back to company';
+
+  @override
   String get adminMyCultureSubtitle =>
-      'Companies that came through the /micultura landing, with what they answered about their culture.';
+      'Select a company to see participation, anonymous responses, and its culture report.';
 
   @override
   String get adminMyCultureRefresh => 'Refresh';

@@ -20,11 +20,13 @@ class AdminCultureResponsesView extends StatefulWidget {
     required this.group,
     required this.source,
     required this.onBack,
+    this.backLabel,
   });
 
   final CultureOrganizationGroup group;
   final CultureReportDataSource source;
   final VoidCallback onBack;
+  final String? backLabel;
 
   @override
   State<AdminCultureResponsesView> createState() =>
@@ -77,7 +79,7 @@ class _AdminCultureResponsesViewState extends State<AdminCultureResponsesView> {
             child: TextButton.icon(
               onPressed: widget.onBack,
               icon: const Icon(Icons.arrow_back, size: 18),
-              label: Text(l10n.cultureResponsesBack),
+              label: Text(widget.backLabel ?? l10n.cultureResponsesBack),
             ),
           ),
           const SizedBox(height: 12),

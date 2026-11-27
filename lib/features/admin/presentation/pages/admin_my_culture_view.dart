@@ -180,7 +180,7 @@ class _AdminMyCultureViewState extends State<AdminMyCultureView> {
             children: [
               AdminPageHeader(
                 eyebrow: context.l10n.adminEyebrow,
-                title: l10n.adminSurveysMyCulture,
+                title: l10n.companyCultureTitle,
                 subtitle: l10n.adminMyCultureSubtitle,
                 actions: [
                   OutlinedButton.icon(

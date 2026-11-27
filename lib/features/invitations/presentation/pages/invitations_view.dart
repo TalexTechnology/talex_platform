@@ -52,13 +52,20 @@ class InvitationsView extends StatelessWidget {
                         eyebrow: context.l10n.roles,
                         title: context.l10n.invitationsTitle,
                         subtitle: context.l10n.invitationsSubtitle,
-                        actions: [
-                          FilledButton.icon(
-                            onPressed: onCreate,
-                            icon: const Icon(Icons.person_add_alt_1, size: 18),
-                            label: Text(context.l10n.enablePerson),
-                          ),
-                        ],
+                        actions:
+                            state.invitations.isEmpty &&
+                                state.status != InvitationViewStatus.loading
+                            ? const []
+                            : [
+                                FilledButton.icon(
+                                  onPressed: onCreate,
+                                  icon: const Icon(
+                                    Icons.person_add_alt_1,
+                                    size: 18,
+                                  ),
+                                  label: Text(context.l10n.enablePerson),
+                                ),
+                              ],
                       ),
                       const SizedBox(height: 32),
                       if (state.status == InvitationViewStatus.loading)

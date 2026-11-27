@@ -270,13 +270,18 @@ final class SupabaseTalentDataSource implements TalentDataSource {
       await _db.from('activation_invites').select().eq('organization_id', orgId),
     );
     final catalog = await _catalog();
+    final vacancyNames = {for (final row in vacancies) row['id']: row['name']};
     return TalentSnapshot(
       profile: _companyProfile(org, culture, catalog),
-      vacancies: [for (final row in vacancies) _vacancy(row)],
+      vacancies: [
+        for (final row in vacancies)
+          if (row['archived'] != true) _vacancy(row),
+      ],
       candidates: [
         for (final row in applications)
           _candidate({
             ...row,
+            'vacancy_name': vacancyNames[row['vacancy_id']] ?? row['vacancy_name'],
             'organization_firebase_id': org['firebase_id'],
           }),
       ],
@@ -326,9 +331,9 @@ final class SupabaseTalentDataSource implements TalentDataSource {
       });
 
   @override
-  Future<void> createVacancy(Vacancy vacancy) => guardSupabase(() async {
+  Future<String> createVacancy(Vacancy vacancy) => guardSupabase(() async {
     final org = await _orgRow(vacancy.companyId);
-    await _db.from('vacancies').insert({
+    final created = await _db.from('vacancies').insert({
       'organization_id': org['id'],
       'name': vacancy.name.trim(),
       'status': VacancyStatus.active.name,
@@ -341,7 +346,32 @@ final class SupabaseTalentDataSource implements TalentDataSource {
       'contract_type': vacancy.contractType,
       'seniority': vacancy.seniority,
       'role_profile': vacancy.roleProfile,
-    });
+    }).select('id').single();
+    return created['id'] as String;
+  });
+
+  Future<void> _updateVacancy(Vacancy vacancy, Map<String, dynamic> changes) =>
+      guardSupabase(() async {
+        final org = await _orgRow(vacancy.companyId);
+        await _db.from('vacancies')
+            .update(changes)
+            .eq('organization_id', org['id'])
+            .eq(isUuid(vacancy.id) ? 'id' : 'firebase_id', vacancy.id)
+            .select('id')
+            .single();
+      });
+
+  @override
+  Future<void> updateVacancy(Vacancy vacancy) => _updateVacancy(vacancy, {
+    'name': vacancy.name,
+    'area': vacancy.area,
+    'description': vacancy.description,
+  });
+
+  @override
+  Future<void> removeVacancy(Vacancy vacancy) => _updateVacancy(vacancy, {
+    'archived': true,
+    'status': VacancyStatus.closed.name,
   });
 
   @override

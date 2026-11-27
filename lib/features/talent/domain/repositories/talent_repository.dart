@@ -8,7 +8,9 @@ import 'package:talex_platform/features/talent/domain/entities/talent_entities.d
 abstract interface class TalentRepository {
   Future<Either<Failure, TalentSnapshot>> loadCompany(String companyId);
   Future<Either<Failure, Unit>> saveCompanyProfile(CompanyProfile profile);
-  Future<Either<Failure, Unit>> createVacancy(Vacancy vacancy);
+  Future<Either<Failure, String>> createVacancy(Vacancy vacancy);
+  Future<Either<Failure, Unit>> updateVacancy(Vacancy vacancy);
+  Future<Either<Failure, Unit>> removeVacancy(Vacancy vacancy);
   Future<Either<Failure, String>> createRespondent({
     required String companyId,
     required String vacancyId,
